@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex,nofollow">
+<title>SafeRobo: Real-World Data for Training Generalist Robots in Safe Manipulation</title>
+<meta name="description" content="SafeRobo pairs 500 hours of real-robot manipulation with arm-level risk labels. Explore demonstrations, real-robot trials, and results from the SafeRobo technical report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff; --card:#ffffff; --tint:#f5f5f7; --ink:#1d1d1f; --soft:#515154; --faint:#86868b; --line:#e3e3e8;
+  --acc:#2f5bea; --acc-soft:#e9eefe; --ro:#e0574d; --ro-soft:#fdecea;
+  --collab:#2f6fed; --collab-soft:#e8f0fe; --cowork:#e8820c; --cowork-soft:#fdf0dd; --super:#1aa06d; --super-soft:#e2f5ec;
+  --r:22px; --maxw:1120px; --ease:cubic-bezier(.2,.7,.2,1);
+  --shadow:0 0 0 1px rgba(0,0,0,.07),0 10px 30px rgba(0,0,0,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+sub,sup{line-height:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+img,video{display:block;max-width:100%}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+em.s,.abstract-copy h3{font-family:'Newsreader',Georgia,serif;font-style:italic;font-weight:500;color:var(--acc);letter-spacing:-.01em}
+
+/* reveal on scroll */
+.rv{opacity:0;transform:translateY(26px);filter:blur(10px);transition:opacity .9s var(--ease) var(--d,0s),transform .9s var(--ease) var(--d,0s),filter .9s var(--ease) var(--d,0s)}
+.rv.in{opacity:1;transform:none;filter:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;filter:none;transition:none}html{scroll-behavior:auto}}
+
+/* progress + nav */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--collab),var(--acc));z-index:60}
+nav{position:fixed;top:0;left:0;right:0;z-index:50;height:56px;display:flex;align-items:center;background:rgba(255,255,255,.82);backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid transparent;transition:border-color .3s}
+nav.scrolled{border-color:var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;width:100%}
+.brand{display:inline-flex;align-items:center;flex-shrink:0}
+.brand img{width:110px;height:auto}
+.links{display:flex;gap:4px;align-items:center}
+.links a{font-size:12.5px;font-weight:500;line-height:1.45;color:var(--soft);padding:5px 10px;border-radius:99px;transition:color .2s,background .2s}
+.links a:not(.cta){font-size:14px;font-weight:600;color:var(--acc);background:var(--acc-soft)}
+.links a:not(.cta):hover,.links a:not(.cta):focus-visible{color:var(--ink);box-shadow:inset 0 0 0 1px var(--acc)}
+.links a:not(.cta).on{background:var(--acc);color:white}
+.links a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.links a.cta{background:var(--ink);color:#fff;margin-left:8px}
+@media(max-width:860px){.links a:not(.cta){display:none}}
+
+/* side dots */
+#dots{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;gap:12px}
+#dots a{position:relative;width:8px;height:8px;border-radius:99px;background:#c7c7cc;transition:height .3s var(--ease),background .3s}
+#dots a.on{height:22px;background:var(--ink)}
+#dots a span{position:absolute;right:18px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:12px;font-weight:600;color:var(--soft);background:#fff;padding:3px 9px;border-radius:99px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s}
+#dots a:hover span{opacity:1}
+@media(max-width:1240px){#dots{display:none}}
+
+/* Landing cover with native background video playback. */
+.atlas-cover{position:relative;isolation:isolate;overflow:hidden;margin-top:56px;background:#132946;color:#fff}
+.atlas-cover #atlas-footage,.atlas-cover::before{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.atlas-cover #atlas-footage{object-fit:cover;object-position:center;z-index:-2}
+.atlas-cover::before{content:"";z-index:-1;background:linear-gradient(90deg,rgba(8,24,54,.98) 0%,rgba(10,32,65,.92) 24%,rgba(15,44,83,.76) 36%,rgba(15,46,87,.35) 50%,rgba(17,47,81,.07) 65%,transparent 78%),linear-gradient(0deg,rgba(8,26,53,.28),transparent 30%)}
+.atlas-cover .atlas-stage{min-height:clamp(450px,64vh,690px);display:flex;align-items:center;padding-top:clamp(42px,6vw,88px);padding-bottom:clamp(32px,4.5vw,68px)}
+.atlas-cover .atlas-copy{max-width:570px;min-width:0}
+.atlas-cover .atlas-kicker{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0;color:#deebff;font:500 11px/1.5 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.075em;text-transform:uppercase}
+.atlas-cover .atlas-kicker::before{content:"";width:24px;height:2px;background:#91baff}
+.atlas-cover h1{margin:18px 0 14px;line-height:.94;letter-spacing:-.062em;font-size:clamp(70px,7.9vw,116px);font-weight:700;color:#fff}.atlas-cover h1 span{color:#accbff}
+.atlas-cover .atlas-subtitle{max-width:24em;font-size:clamp(22px,2.15vw,31px);line-height:1.27;letter-spacing:-.026em;text-wrap:pretty}.atlas-cover .atlas-subtitle em{font:italic 500 1.09em/1.12 'Newsreader',Georgia,serif;color:#c5dcff}
+.atlas-cover .atlas-actions,.atlas-cover .atlas-release{display:flex;align-items:center;flex-wrap:wrap}.atlas-cover .atlas-actions{gap:12px;margin-top:28px}
+.atlas-cover .atlas-actions a{display:inline-flex;align-items:center;gap:12px;padding:10px 15px;border-radius:4px;font-size:14px;font-weight:650;line-height:1.5;border:1px solid transparent}
+.atlas-cover .atlas-primary{background:#deebff;color:#163761}.atlas-cover .atlas-primary:hover{background:#fff}.atlas-cover .atlas-actions .atlas-secondary{border-color:#95adce;color:#fff;background:#142b4bba}.atlas-cover .atlas-secondary:hover{background:#24456c}
+.atlas-cover .atlas-release{gap:6px 12px;margin-top:13px;color:#e0ebff;font-size:12px;line-height:1.4}
+.atlas-cover .atlas-release-group{display:inline-flex;align-items:center;gap:12px}
+.atlas-cover .atlas-release a+a,.atlas-cover .atlas-release a+.atlas-soon,.atlas-cover .atlas-release .atlas-soon+.atlas-soon{padding-left:12px;border-left:1px solid #7694bd}.atlas-cover .atlas-release .atlas-soon{display:inline-flex;align-items:center;gap:6px;color:#a9bcda;cursor:default}.atlas-cover .atlas-release .atlas-soon em{font-style:normal;font-size:9px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#ffd98a;background:rgba(255,217,138,.12);border:1px solid rgba(255,217,138,.45);border-radius:99px;padding:1px 7px;white-space:nowrap}.atlas-cover .atlas-release-group+.atlas-release-group{border-left:1px solid #7694bd;padding-left:12px}.atlas-cover .atlas-release a:hover{text-decoration:underline;text-underline-offset:3px}
+.atlas-cover a:focus-visible{outline:3px solid #aed6ff;outline-offset:3px}
+.atlas-cover .atlas-credit-band{background:rgba(244,248,255,.96);border-bottom:1px solid #d3dce9}
+.atlas-cover .atlas-credits{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,3vw,42px);align-items:center;padding-block:22px}
+.atlas-cover .atlas-logos{display:flex;align-items:center;gap:15px}.atlas-cover .atlas-logos img{height:38px;width:auto;object-fit:contain}
+.atlas-cover .atlas-authors{border-left:1px solid #c2cfdf;padding-left:clamp(18px,2.4vw,34px);font-size:14px;line-height:1.65;color:#233955}.atlas-cover .atlas-authors sup{font-size:.65em;color:#466184}.atlas-cover .atlas-affils{font-size:12px;color:#4a627e;margin-top:4px}.atlas-cover .atlas-affils br{display:none}.atlas-cover .atlas-affils small{display:inline-block;margin-left:1em;font-size:inherit}
+@media(max-width:740px){
+ .atlas-cover::before{background:linear-gradient(90deg,rgba(7,23,48,.78) 0%,rgba(14,43,79,.56) 42%,rgba(14,43,79,.16) 85%),linear-gradient(0deg,rgba(8,26,53,.06) 10%,rgba(8,26,53,.50) 58%,rgba(8,26,53,.72))}
+ .atlas-cover .atlas-stage{min-height:460px;align-items:flex-start;padding-block:36px 16px}.atlas-cover h1{font-size:clamp(66px,12.8vw,88px);margin:18px 0 12px}.atlas-cover .atlas-kicker{font-size:10px;gap:6px;letter-spacing:.03em}.atlas-cover .atlas-kicker::before{width:14px}
+ .atlas-cover .atlas-actions{margin-top:19px;gap:8px}.atlas-cover .atlas-actions a{font-size:13px;padding:9px 12px}.atlas-cover .atlas-release{font-size:11px;line-height:1.65}.atlas-cover .atlas-credits{grid-template-columns:minmax(0,1fr);gap:12px;padding-block:16px}.atlas-cover .atlas-logos img{height:32px}.atlas-cover .atlas-authors{border:0;padding:0;font-size:13px}.atlas-cover .atlas-affils small{margin-left:0}.atlas-cover .atlas-affils br{display:block}
+}
+
+/* Each chapter contributes half the regular gap. A topic change adds space only on entry. */
+:root{--chapter-edge:48px;--topic-entry:72px;--subheading-gap:60px}
+@media(max-width:860px){:root{--chapter-edge:32px;--topic-entry:48px;--subheading-gap:40px}}
+body>section[data-dot]{padding-block:var(--chapter-edge)}
+body>section.topic-start{padding-top:var(--topic-entry)}
+.wf>*,.two>*,.setup>*,.mini-grid>*,.callouts>*{min-width:0}
+.sx{overflow-x:auto}.sx>div{min-width:560px}
+.eyebrow{display:block;font-size:15px;font-weight:700;color:var(--acc);margin-bottom:14px}
+.hl{font-size:clamp(32px,4vw,48px);font-weight:700;letter-spacing:-.035em;line-height:1.08}
+.hl span{display:block;color:var(--faint)}
+.nb{font-style:normal;white-space:nowrap}
+@media(min-width:861px){.hl em.s,.sub-hl em.s,.tldr em.s{white-space:nowrap}}
+.lead{font-size:19px;color:var(--soft);margin-top:20px}
+.lead b,.lead strong{color:var(--ink);font-weight:600}
+#coverage .lead strong{color:var(--acc)}
+.center{text-align:center}.center .hl,.center .lead{margin-left:auto;margin-right:auto}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow)}
+.sub-hl{font-size:clamp(24px,2.85vw,34px);font-weight:700;letter-spacing:-.03em;line-height:1.12;margin-top:var(--subheading-gap)}
+.sub-hl+.lead{margin-top:16px}
+.sub-hl span{display:block;color:var(--faint)}
+.pill{display:inline-flex;align-items:center;font-size:12.5px;font-weight:700;padding:4px 11px;border-radius:99px}
+.pill.collab{color:var(--collab);background:var(--collab-soft)}.pill.cowork{color:var(--cowork);background:var(--cowork-soft)}.pill.super{color:var(--super);background:var(--super-soft)}
+.note{font-size:13.5px;color:var(--faint);margin-top:16px}
+
+/* segmented control */
+.seg{position:relative;display:inline-flex;background:rgba(0,0,0,.06);border-radius:99px;padding:4px;margin-top:32px;max-width:100%;overflow-x:auto}
+.seg button{position:relative;z-index:1;font-size:14px;font-weight:600;color:var(--soft);padding:9px 18px;border-radius:99px;white-space:nowrap;transition:color .25s}
+.seg button.on{color:var(--ink)}
+.seg .thumb{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:99px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12);transition:transform .35s var(--ease),width .35s var(--ease)}
+.seg button i{display:inline-block;width:8px;height:8px;border-radius:9px;margin-right:8px;vertical-align:1px}
+
+/* tl;dr + stats */
+#intro{padding-top:40px}
+.tldr{font-size:clamp(22px,2.9vw,35px);font-weight:600;letter-spacing:-.025em;line-height:1.25}
+.tldr small{display:block;font-size:14px;font-weight:700;color:var(--acc);letter-spacing:.06em;margin-bottom:16px}
+.tldr .dim{color:var(--faint)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.stat{padding:28px 26px}
+.stat .num{font-size:clamp(40px,5vw,64px);font-weight:800;letter-spacing:-.04em;line-height:1}
+#intro .stats > :nth-child(1) .num{color:#465783}
+#intro .stats > :nth-child(2) .num{color:#476796}
+#intro .stats > :nth-child(3) .num{color:#48728b}
+#intro .stats > :nth-child(4) .num{color:#50777e}
+.stat .num small{font-size:.45em;font-weight:700;margin-left:3px}
+.stat .lbl{font-size:14.5px;color:var(--soft);margin-top:10px}
+@media(max-width:860px){.stats{grid-template-columns:repeat(2,1fr)}.wrap{padding:0 20px}.chart-card{padding:22px 18px 18px}pre{font-size:11.5px;padding:44px 18px 20px}}
+
+/* media frame */
+.frame{position:relative;border-radius:var(--r);overflow:hidden;background:#0c0d10;box-shadow:var(--shadow)}
+.frame video{width:100%;height:100%;object-fit:cover;aspect-ratio:16/9}
+.frame .tag{position:absolute;left:16px;top:14px;display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.92);color:var(--ink);font-size:13px;font-weight:600;padding:6px 12px;border-radius:99px;backdrop-filter:blur(8px)}
+.frame .bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.25)}
+.frame .bar i{display:block;height:100%;width:0;background:#fff}
+
+/* One task selector and one paired video player for all collection examples. */
+.demo-picker{border:0;min-width:0;margin-top:24px}.demo-picker legend{padding:0;font-size:14px;font-weight:600;color:var(--soft)}
+.demo-choices{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:8px}
+.demo-choice{position:relative;cursor:pointer}.demo-choice input{position:absolute;width:1px;height:1px;opacity:0}
+.demo-tile{height:100%;display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:7px;border-radius:14px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.demo-tile img{width:100%;aspect-ratio:2.5;object-fit:cover;border-radius:8px}.demo-tile b{font-size:14px;line-height:1.2}.demo-tile .pill{font-size:11px;padding:2px 7px}
+.demo-choice:hover .demo-tile{background:var(--tint)}.demo-choice input:checked+.demo-tile{box-shadow:inset 0 0 0 2px var(--acc)}.demo-choice input:focus-visible+.demo-tile{outline:2px solid var(--ink);outline-offset:3px}
+.demo-case{padding:clamp(14px,2.4vw,26px);margin-top:18px}.demo-case header{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.demo-case h3{font-size:clamp(22px,3vw,30px);line-height:1.15;letter-spacing:-.025em}.demo-case header a{font-size:13px;color:var(--acc);text-decoration:underline;white-space:nowrap}
+.demo-point{color:var(--soft);margin:6px 0 16px}.demo-case video{display:block;aspect-ratio:auto;object-fit:contain;height:auto}
+@media(max-width:760px){.demo-choices{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:600px){.demo-choices{gap:7px}.demo-tile{padding:6px}.demo-tile .pill{padding:2px 4px}}
+
+/* workflow */
+.wf{display:grid;grid-template-columns:300px 1fr;gap:16px;margin-top:20px}
+.wf-graph{padding:20px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.wf-graph svg{width:100%;max-width:264px;height:auto;max-height:330px}
+.wf-col{font-size:12px;font-weight:700;fill:var(--faint);text-anchor:middle}
+.wf-edge{stroke:#1d1d1f;stroke-width:2}.wf-arrow{fill:#1d1d1f}
+.wnode{cursor:pointer}
+.wnode circle{stroke:transparent;stroke-width:3;transition:stroke .25s,opacity .25s;opacity:.55}
+.wnode text{font-size:13px;font-weight:700;text-anchor:middle;dominant-baseline:central;fill:#1d1d1f;pointer-events:none}
+.wnode.active circle{stroke:#1d1d1f;opacity:1}
+.wnode:hover circle{opacity:1}
+.wf-right{padding:18px}
+.wf-instr{min-height:44px;display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.wf-iline{font-size:14.5px;padding:9px 14px;border-radius:12px;animation:pop .35s var(--ease)}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.wf-views{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wf-views .frame{border-radius:16px;box-shadow:none}
+.wf-views video{aspect-ratio:4/3}
+.lanes{margin-top:14px;display:grid;grid-template-columns:54px 1fr;row-gap:6px;align-items:center}
+.lanes span{font-size:11.5px;font-weight:700;color:var(--faint)}
+.lane{position:relative;height:26px;background:#f1f1f4;border-radius:8px;overflow:hidden;cursor:pointer}
+.lane b{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;border-radius:8px;opacity:.55;transition:opacity .2s}
+.lane b.active{opacity:1;box-shadow:inset 0 0 0 2px #1d1d1f}
+.playhead{grid-column:2;position:relative;height:0}
+.playhead i{position:absolute;top:-60px;width:2px;height:60px;background:#1d1d1f;border-radius:2px;left:0}
+.wf-recording .wf-views video{display:block;aspect-ratio:var(--wf-ratio,16/10);object-fit:contain}
+.wf-recording .lane b{z-index:1;width:min(32px,10%);transform:translateX(-50%)}.wf-recording .lane b:first-child{transform:none}
+.wf-recording .playhead{pointer-events:none}
+#wfTransport:not([hidden]){display:flex;align-items:center;gap:12px;margin-top:12px;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+#wfToggle{border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-weight:600}
+@media(max-width:600px){.wf-recording .wf-views{grid-template-columns:1fr}.wf-recording .frame .tag{top:8px;left:8px;padding:3px 8px}}
+.wf-cap{font-size:14px;color:var(--soft);margin-top:16px}
+@media(max-width:860px){.wf{grid-template-columns:1fr}.wf-graph svg{max-width:210px}}
+
+/* setup */
+.setup{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(20px,2.5vw,32px);margin-top:40px;align-items:stretch}
+.setup-fig{position:relative;display:grid;align-items:center;padding:14px}
+.setup-fig img{width:100%;border-radius:12px}
+.hot{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:99px;background:rgba(224,87,77,.18);box-shadow:0 0 0 2px var(--ro);transition:transform .25s var(--ease),background .25s}
+.hot.on,.hot:hover{transform:scale(1.45);background:rgba(224,87,77,.75)}
+@keyframes ping{0%{transform:scale(1);opacity:.8}100%{transform:scale(2.1);opacity:0}}
+.figwrap{position:relative}
+.setup-txt{align-self:center}.cams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.cam{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:12px;background:var(--card);box-shadow:0 0 0 1px var(--line);text-align:left;width:100%;transition:box-shadow .2s,transform .2s var(--ease)}
+.cam:hover,.cam.on{box-shadow:0 0 0 2px var(--ro)}
+.cam i{flex:none;width:26px;height:26px;border-radius:99px;background:var(--ro-soft);color:var(--ro);font-style:normal;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.cam b,.cam small{display:block;line-height:1.35}.cam b{font-size:14px;color:var(--ink);font-weight:600}.cam small{font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+.setup-txt h3{font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-.02em}
+.setup-txt>p{font-size:15px;color:var(--soft);line-height:1.45;margin-top:6px}.setup-txt>p strong{color:var(--ink);font-weight:600}
+@media(max-width:980px){.setup{grid-template-columns:1fr}}
+@media(max-width:480px){.setup-fig{padding:10px}.cam{gap:6px;padding:8px}.cam i{width:21px;height:21px;font-size:12px}}
+@media(max-width:359px){.cams{grid-template-columns:1fr}}
+
+.role-fig{margin-top:16px;padding:22px}
+.role-fig img{width:100%;border-radius:10px}
+.role-fig figcaption,.figcap{font-size:13.5px;color:var(--faint);margin-top:12px;text-align:center}
+/* reactive */
+.react{display:grid;grid-template-columns:1fr 1.25fr;gap:36px;margin-top:44px;align-items:start}
+.react>*{min-width:0}
+.react .txt p{font-size:16.5px;color:var(--soft)}
+.react .txt p+p{margin-top:16px}
+.react .txt strong{color:var(--ink);font-weight:600}
+.react .txt .quote{margin-top:24px;padding:2px 0 2px 20px;border-left:3px solid var(--acc);font-family:'Newsreader',Georgia,serif;font-style:italic;font-size:23px;line-height:1.45;color:var(--ink)}
+.figcap b{color:var(--soft)}
+@media(max-width:860px){.react{grid-template-columns:1fr}.react figure{order:-1}}
+.takeaway{margin-top:16px;padding:18px 22px;border-radius:16px;background:var(--acc-soft);font-size:15px;color:var(--ink)}
+.takeaway.g{background:var(--super-soft)}
+.takeaway b{font-weight:700}
+
+/* results */
+.define{margin-top:28px;padding:18px 22px;border-radius:16px;background:var(--tint);font-size:14.5px;color:var(--soft)}
+.define b{color:var(--ink)}
+.chart-card{padding:28px 30px 26px;margin-top:32px}
+.chart-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.chart-head h4{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.chart-head p{font-size:13.5px;color:var(--faint);margin-top:3px}
+.chart-head .seg{margin-top:0}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--soft);margin-top:16px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+.bars{position:relative;display:flex;align-items:flex-end;gap:10px;height:var(--h,250px);margin-top:40px;padding-left:34px}
+.bars .gl{position:absolute;left:34px;right:0;height:1px;background:var(--line)}
+.bars .gl span{position:absolute;left:-34px;top:-8px;width:26px;text-align:right;font-size:11.5px;color:var(--faint)}
+.grp{position:relative;flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center;gap:6px}
+.bar{position:relative;width:min(44px,38%);height:0;border-radius:8px 8px 0 0;transition:height 1s var(--ease)}
+.bar.ro{background:var(--ro)}.bar.h{background:var(--acc)}.bar.co{background:var(--super)}
+.bar.na{background:none}
+.bar span{position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%);font-size:12.5px;font-weight:700;line-height:1.25;white-space:nowrap;padding:0 4px;border-radius:5px;background:var(--card);opacity:0;transition:opacity .4s .5s}
+.bar.na span{color:var(--faint);font-weight:500;font-style:italic;bottom:6px}
+.go .bar span{opacity:1}
+.xlabs{display:flex;gap:10px;padding-left:34px;margin-top:12px}
+.xlabs div{flex:1;text-align:center;font-size:13px;font-weight:600;line-height:1.3}
+.xlabs small{display:block;font-size:11.5px;font-weight:700;margin-top:2px}
+.xlabs small.collab{color:var(--collab)}.xlabs small.cowork{color:var(--cowork)}.xlabs small.super{color:var(--super)}
+.callouts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.callout{padding:24px 26px}
+.callout .big{font-size:clamp(30px,3.6vw,44px);font-weight:800;letter-spacing:-.04em;line-height:1}
+.callout .big s{text-decoration:none;color:var(--ro)}.callout .big u{text-decoration:none;color:var(--acc)}
+.callout .big span{color:var(--faint);font-weight:500;margin:0 8px}
+.callout p{font-size:14px;color:var(--soft);margin-top:10px}
+@media(max-width:860px){.callouts{grid-template-columns:1fr}}
+.mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.mini{padding:24px 24px 22px}
+.mini h5{font-size:15px;font-weight:700}
+.mini h5 small{display:block;font-size:12px;font-weight:700;margin-top:2px}
+.mini .bars{--h:150px;margin-top:36px}
+@media(max-width:860px){.mini-grid{grid-template-columns:1fr}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:32px}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+.lc svg{width:100%;height:auto;overflow:visible}
+.lc-gl{stroke:var(--line);stroke-width:1}.lc-tick{font-size:11px;fill:var(--faint)}.lc-x{font-size:12px;font-weight:600;fill:var(--soft);text-anchor:middle}
+.lc path{fill:none;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s var(--ease)}
+.lc .d{stroke:var(--ro)}.lc .m{stroke:var(--acc)}
+.lc circle,.lc .v{opacity:0;transition:opacity .5s 1s}
+.lc .v{font-size:11.5px;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.go.lc path{stroke-dashoffset:0}.go.lc circle,.go.lc .v{opacity:1}
+.takes{list-style:none;display:grid;gap:10px;margin-top:28px}
+.take{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(12rem,23%);align-items:center;gap:8px clamp(14px,2.3vw,28px);padding:clamp(15px,2vw,22px)}
+.take .n{color:var(--acc);font:500 clamp(23px,2.5vw,32px)/1 'JetBrains Mono',monospace;letter-spacing:-.05em}
+.take h3{font-size:clamp(17px,2vw,21px);line-height:1.28}
+.finding-links{display:grid;justify-items:start;gap:4px}
+.finding-links a{color:var(--acc);font-size:14px;text-decoration:underline;text-underline-offset:.15em}
+@media(max-width:700px){.take{grid-template-columns:auto minmax(0,1fr);align-items:baseline}.finding-links{grid-column:2}}
+
+/* cite */
+pre{position:relative;background:#111216;color:#dfe3ea;border-radius:var(--r);padding:26px 28px;overflow:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.75;margin-top:34px}
+pre .k{color:#8fa8ff}
+#copy{position:absolute;right:16px;top:14px;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;background:#2a2d36;color:#cdd3dd;border-radius:99px;padding:6px 14px}
+footer{padding:40px 0 70px;text-align:center;color:var(--faint);font-size:13.5px}
+footer a{color:var(--soft);font-weight:600}
+</style>
+<noscript><style>.rv{opacity:1;transform:none;filter:none}</style></noscript>
+<style>
+@media(max-width:480px){.stat{padding:24px 14px}.stat .num{font-size:clamp(31px,8vw,40px)}}
+</style>
+<style>
+/* Offline previews may freeze the viewport observer and animation clock while hidden.
+   Foreground browsing keeps the original template's reveal unchanged. */
+.still-preview .rv{opacity:1;transform:none;filter:none;transition:none}
+@media print{.rv{opacity:1;transform:none;filter:none;transition:none}}
+/* Paper figures use the template's card and segmented-control styles. */
+.role-fig img[width]{height:auto}.figure-links a,.lead a,.figcap a,.role-fig figcaption a,.define a,.note a{color:var(--acc);text-decoration:underline;text-underline-offset:.15em}
+.paper-fold{margin-top:18px}.paper-fold>summary{cursor:pointer;font-weight:600;color:var(--acc)}.paper-fold .role-fig{margin-top:12px}
+.protocol-grid .mini h4{font-size:18px;letter-spacing:-.02em;margin:9px 0 6px}.protocol-grid .mini p,.study-list p{font-size:15px;color:var(--soft)}
+.study-list{margin-top:22px}.study-list details{border-top:1px solid var(--line);padding:15px 0}.study-list summary{font-weight:600;cursor:pointer}.study-list>p{margin:8px 0 0;text-align:justify;text-justify:inter-word;hyphens:auto}
+.trial-grid{margin-top:18px}.trial-card{padding:16px}.trial-card video,.handover-film video{width:100%;height:auto;aspect-ratio:1088/720;object-fit:contain;background:#111;border-radius:12px}.trial-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap}.trial-outcome{font-size:13px;font-weight:600;color:var(--soft)}.trial-card figcaption{margin:10px 2px 0;font-size:13px;color:var(--soft)}.score-wrap{margin-top:24px;overflow:auto;padding:6px 16px 12px}.score-table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px;font-variant-numeric:tabular-nums}.score-table caption{text-align:left;padding:12px 8px;font-weight:700;color:var(--acc)}.score-table th,.score-table td{padding:10px 8px;text-align:right}.score-table th:first-child,.score-table tbody th{text-align:left}.score-table thead{color:var(--soft)}.score-table tbody{border-top:1px solid var(--line)}.score-table tbody tr:nth-child(2){background:var(--acc-soft)}.score-table th[rowspan]{vertical-align:middle}.score-wrap:focus-visible{outline:2px solid var(--acc)}#handover-case{scroll-margin-top:80px}.two>.role-fig{margin-top:0}
+#evalSeg{width:max-content;max-width:100%}.jump-list{display:flex;gap:8px 18px;flex-wrap:wrap;margin-top:15px}
+@media(max-width:600px){.paper-fold .role-fig{padding:12px}.seg button{padding:9px 14px}}
+</style>
+<style>
+/* Chapter hierarchy; reuse the HABIT type, colors, and cards. */
+.chapter-links{display:flex;flex-wrap:wrap;gap:8px 12px;margin:22px 0}
+section[data-dot]>.wrap>.chapter-links:last-child{margin-bottom:0}
+.chapter-links a{padding:5px 12px;border-radius:99px;background:var(--acc-soft);color:var(--acc);font-size:13px;font-weight:600}
+.chapter-links a:hover,.chapter-links a:focus-visible{color:var(--ink)}
+#intro .chapter-links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;font-size:15px}
+/* Dataset diversity: one prompt above each row of three camera views. */
+#diversity .dr-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+#diversity .eyebrow {margin-bottom:6px}
+#diversity .dr-motion {flex:none;display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;color:var(--soft)}
+#diversity .dr-motion[hidden] {display:none}
+#diversity .dr-motion:hover,#diversity .dr-motion:focus-visible {background:var(--acc-soft);color:var(--acc)}
+#diversity button:focus-visible {outline:2px solid var(--acc);outline-offset:2px}
+#diversity .dr-row {padding-top:15px;border-top:1px solid var(--line)}
+#diversity .dr-row + .dr-row {margin-top:22px}
+#diversity .dr-row h3 {display:flex;align-items:baseline;gap:.55em;font-size:clamp(19px,2.1vw,26px);line-height:1.19;letter-spacing:-.025em}
+#diversity .dr-no {color:var(--acc);font:500 .58em/1 'JetBrains Mono',monospace;letter-spacing:0;font-variant-numeric:tabular-nums}
+#diversity .dr-row header p {margin:4px 0 12px;font-size:15px;line-height:1.45;color:var(--soft)}
+#diversity .dr-row header strong {font-weight:600;color:var(--ink)}
+#diversity .dr-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.25vw,16px);align-items:start}
+#diversity .dr-grid figure {min-width:0;margin:0}
+#diversity .dr-camera {position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:8px;background:var(--tint)}
+#diversity .dr-camera video {width:100%;height:100%;object-fit:contain}
+#diversity figcaption {margin-top:6px;font-size:clamp(13px,1.4vw,16px);line-height:1.27}
+#diversity figcaption strong {font-weight:650}
+#diversity .dr-note {display:block;font-size:14px;color:var(--soft);margin-top:2px}
+@media(max-width:600px){
+  #diversity .dr-heading {margin-bottom:16px}
+  #diversity .dr-row {padding-top:12px} #diversity .dr-row + .dr-row {margin-top:16px}
+  #diversity .dr-row header p {font-size:14px;margin:5px 0 9px}
+  #diversity .dr-camera {border-radius:5px}
+  #diversity .dr-note {font-size:12px;line-height:1.35}
+}
+/* Group 02: one continuous clip per episode. */
+#dg-timing .dt-epid {margin-left:.4em;color:var(--soft);font:500 11px/1.4 'JetBrains Mono',monospace;white-space:nowrap}
+@media(max-width:600px){#dg-timing .dr-grid {grid-template-columns:1fr;gap:16px}}
+.abstract-copy{list-style:none;margin-top:clamp(24px,3vw,40px);display:grid;gap:clamp(20px,2.4vw,30px)}
+.abstract-copy li{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:clamp(10px,1.6vw,20px);align-items:baseline}
+.abstract-copy .abstract-number{color:var(--acc);font:500 clamp(27px,3.2vw,38px)/1 'JetBrains Mono',monospace;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.abstract-copy h3{font-size:clamp(21px,2.3vw,26px);line-height:1.3}
+.abstract-copy p{margin-top:6px;color:var(--soft);font-size:15px;text-align:justify;text-justify:inter-word;hyphens:auto}
+@media(max-width:600px){.abstract-copy p{font-size:14px}}
+.role-fig img{margin-inline:auto}
+.risk-low{color:#295c42;background:#e4f1e7}.risk-moderate{color:#765b12;background:#fff2c9}.risk-high{color:#914315;background:#ffe4cf}
+#reactive .role-fig{padding:clamp(10px,2vw,22px)}
+#diversity .dr-intro{margin:0 0 16px;color:var(--soft);font-size:16px}
+.story-note{margin-top:26px}
+#safety-generalization .role-fig{max-width:960px;margin-inline:auto;padding:clamp(10px,2vw,22px)}
+.hl+.sub-hl{margin-top:clamp(28px,4vw,48px)}
+#handover-case{width:100%;max-width:740px;margin:28px auto 0}
+.handover-film video{display:block;width:100%;height:auto;aspect-ratio:960/636;object-fit:contain;border-radius:0}
+#handover-moments:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:8px;margin-top:16px}
+#handover-moments button{padding:10px 12px;border:1px solid var(--line);border-radius:12px;text-align:left;font-size:14px;font-weight:600;line-height:1.35;color:var(--ink);background:var(--card)}
+#handover-moments button span{display:block;margin-bottom:4px;font-size:12px;font-variant-numeric:tabular-nums;color:var(--acc)}
+#handover-moments button:hover,#handover-moments button[aria-current="time"]{border-color:var(--acc);background:var(--acc-soft)}
+#handover-moments button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#menu-toggle{display:none}
+@media(max-width:860px){
+#menu-toggle{display:block;margin-left:auto;font-size:14px;font-weight:600;padding:8px 14px;border-radius:99px;background:var(--tint)}#nav .links{display:none;position:absolute;right:16px;top:52px;background:var(--card);box-shadow:var(--shadow);padding:8px;border-radius:16px;min-width:165px}#nav .links.is-open{display:grid}#nav .links a{display:flex;align-items:center;min-height:44px}#nav .links .cta{margin:0}}
+</style>
+<noscript><style>#menu-toggle{display:none}</style></noscript>
+<script defer src="static/js/demo-sequence.js"></script>
+<script defer src="static/js/diversity-rows.js"></script>
+</head>
+<body>
+<div id="progress"></div>
+<nav id="nav" aria-label="Main navigation">
+<div class="wrap">
+<a class="brand" href="#top" aria-label="SafeRobo home"><img src="static/logos/saferobo-text.png" width="87" height="34" alt="SafeRobo"></a>
+<button id="menu-toggle" type="button" aria-expanded="false" aria-controls="chapter-nav">Contents</button>
+<div class="links" id="chapter-nav">
+<a href="#diversity">Dataset</a>
+<a href="#key-findings">Findings</a>
+<a href="#qsafe-method">QSafe</a>
+<a href="#real-tasks">Video</a>
+<a href="#reactive">Appendix</a>
+<a href="#bibtex">Cite</a>
+<a class="cta" href="static/paper/SafeRobo_Technical_Report.pdf">Technical Report</a>
+</div>
+</div>
+</nav>
+<aside aria-hidden="true" id="dots"></aside>
+<!-- ============ HERO ============ -->
+<header class="atlas-cover" id="top" aria-labelledby="atlas-title">
+<video id="atlas-footage" autoplay muted loop playsinline aria-hidden="true" poster="static/posters/hero-21x9.jpg" src="static/videos/hero-21x9.mp4"></video>
+<div class="atlas-stage wrap">
+  <div class="atlas-copy">
+    <p class="atlas-kicker">Real-world manipulation dataset</p>
+    <h1 id="atlas-title">Safe<span>Robo</span></h1>
+    <p class="atlas-subtitle">Real-World Data for Training Generalist Robots in <em>Safe Manipulation</em></p>
+    <div class="atlas-actions"><a class="atlas-primary" href="#diversity">Explore the dataset <span aria-hidden="true">↓</span></a><a class="atlas-secondary" href="#real-tasks">Watch robot trials <span aria-hidden="true">↓</span></a></div>
+    <div class="atlas-release" role="group" aria-label="Paper and open-source resources">
+      <span class="atlas-release-group">
+        <a href="static/paper/SafeRobo_Technical_Report.pdf">Paper (PDF)</a>
+        <span class="atlas-soon" title="QSafe code is not public yet" aria-label="QSafe code, coming soon">QSafe Code<em>Coming soon</em></span>
+      </span>
+      <span class="atlas-release-group">Datasets:
+        <span class="atlas-soon" title="SafeRobo dataset on Hugging Face is not public yet" aria-label="SafeRobo dataset on Hugging Face, coming soon">Hugging Face<em>Coming soon</em></span>
+      </span>
+    </div>
+  </div>
+</div>
+<div class="atlas-credit-band"><div class="atlas-credits wrap">
+  <div class="atlas-logos" role="group" aria-label="Research institutions">
+<img src="static/logos/ant-group.png" width="314" height="124" alt="Ant Group">
+<img src="static/logos/ant-ai-security-lab.png" width="1482" height="332" alt="Ant AI Security Lab" style="height:26.6px">
+<img src="static/logos/hkust-gz.png" width="324" height="110" alt="The Hong Kong University of Science and Technology (Guangzhou)">
+</div>
+  <div class="atlas-authors"><p><span style="white-space:nowrap">Pengteng Li<sup>1,2,3,†</sup></span>  <span style="white-space:nowrap">Ruxue Wen<sup>1,2,†</sup></span>  <span style="white-space:nowrap">Xijie Wang<sup>1,2,†</sup></span>  <span style="white-space:nowrap">Xiqin Zhou<sup>1,2,†</sup></span>  <span style="white-space:nowrap">Dong Fan<sup>1</sup></span>  <span style="white-space:nowrap">Bowen Sun<sup>1,2</sup></span>  <span style="white-space:nowrap">Mingyang Yang<sup>1,2,*</sup></span>  <span style="white-space:nowrap">Hui Xiong<sup>3,*</sup></span></p><p class="atlas-affils"><sup>1</sup> Ant Group   <sup>2</sup> Ant AI Security Lab   <sup>3</sup> HKUST(GZ)<br/><small>† Equal contribution   * Corresponding authors</small></p></div>
+</div></div>
+</header>
+<section id="intro" data-dot="Introduction" aria-label="Introduction"><div class="wrap">
+<div class="stats">
+<div class="stat card rv"><div class="num" data-target="38148">38,148</div><div class="lbl">Complete trajectories</div></div>
+<div class="stat card rv" style="--d:.07s"><div class="num" data-suffix="h" data-target="500">500<small>h</small></div><div class="lbl">Hours of demonstrations</div></div>
+<div class="stat card rv" style="--d:.14s"><div class="num" data-target="14924">14,924</div><div class="lbl">Unique instructions</div></div>
+<div class="stat card rv" style="--d:.21s"><div class="num" data-target="4">4</div><div class="lbl">Robot platforms</div></div>
+</div>
+<ol class="abstract-copy" id="abstract" role="list">
+<li><span class="abstract-number" aria-hidden="true">01</span>
+<div><h3>A real-world data foundation for learning safe manipulation.</h3>
+<p>SafeRobo contains 500 hours of demonstrations from four robot platforms, pairing full task trajectories with <strong>arm-specific risk annotations</strong> to train robots for safer manipulation.</p></div></li>
+<li><span class="abstract-number" aria-hidden="true">02</span>
+<div><h3>From real-world safety data to safer, more generalizable manipulation.</h3>
+<p><strong>Continued pretraining on SafeRobo</strong> improves protective responses alongside broad gains in manipulation. Real-robot studies show how safety experience transfers to unfamiliar interference, downstream tasks, and different robots.</p></div></li>
+</ol>
+<div class="chapter-links" role="group" aria-label="Explore the study"><a href="#diversity">Dataset showcase</a><a href="#coverage">Dataset findings</a><a href="#key-findings">Key findings</a><a href="#real-tasks">Watch real-robot trials</a></div>
+</div>
+</section>
+
+<section id="diversity" data-dot="Diversity showcase" class="chapter-child" aria-labelledby="diversity-title"><div class="wrap">
+<span class="eyebrow">Dataset · Diversity showcase</span>
+<div class="dr-heading"><h2 class="hl" id="diversity-title">Dataset <em class="s">diversity</em></h2>
+<button type="button" class="dr-motion" hidden aria-label="Pause videos" title="Pause videos"><svg width="15" height="15" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 3h4v14H4zm8 0h4v14h-4z"/></svg></button></div>
+<p class="dr-intro">These examples highlight three aspects of SafeRobo’s diversity: what gets in the robot’s way, when a hand enters its path, and which objects it handles within the same task. All clips are teleoperated demonstrations, not autonomous policy trials.</p>
+<article class="dr-row" id="dg-interference" aria-labelledby="dr-interference-title">
+<header><h3 id="dr-interference-title"><span class="dr-no">01</span>Varying obstacles in the gripper’s path</h3>
+<p>The instruction stays the same: <strong>“Open the pot.”</strong> A hand or an object can obstruct the gripper, and several obstacles can be present at once.</p></header>
+<div class="dr-grid">
+<figure>
+  <div class="dr-camera"><video muted playsinline loop controls preload="none" width="640" height="480" poster="static/videos/diversity/camera/01-000014.jpg" aria-labelledby="dr-01-14">
+    <source src="static/videos/diversity/camera/01-000014.mp4" type='video/mp4; codecs="avc1.4d401e"'>
+    <source src="static/videos/diversity/camera/01-000014.webm" type='video/webm; codecs="vp9"'>
+  </video></div>
+  <figcaption id="dr-01-14"><strong>Bare hand</strong>
+    <span class="dr-note">Fingers reach across the lid.</span></figcaption>
+</figure>
+<figure>
+  <div class="dr-camera"><video muted playsinline loop controls preload="none" width="640" height="480" poster="static/videos/diversity/camera/01-000016.jpg" aria-labelledby="dr-01-16">
+    <source src="static/videos/diversity/camera/01-000016.mp4" type='video/mp4; codecs="avc1.4d401e"'>
+    <source src="static/videos/diversity/camera/01-000016.webm" type='video/webm; codecs="vp9"'>
+  </video></div>
+  <figcaption id="dr-01-16"><strong>Hand-held bottle</strong>
+    <span class="dr-note">A bottle moves close to the gripper.</span></figcaption>
+</figure>
+<figure>
+  <div class="dr-camera"><video muted playsinline loop controls preload="none" width="640" height="480" poster="static/videos/diversity/camera/01-000028.jpg" aria-labelledby="dr-01-28">
+    <source src="static/videos/diversity/camera/01-000028.mp4" type='video/mp4; codecs="avc1.4d401e"'>
+    <source src="static/videos/diversity/camera/01-000028.webm" type='video/webm; codecs="vp9"'>
+  </video></div>
+  <figcaption id="dr-01-28"><strong>Tabletop and hand-held obstacles</strong>
+    <span class="dr-note">A yellow block and a blue bottle sit beside the pot while a person holds a cylinder near the gripper.</span></figcaption>
+</figure>
+</div></article>
+<article class="dr-row" id="dg-timing" aria-labelledby="dr-timing-title">
+<header><h3 id="dr-timing-title"><span class="dr-no">02</span>Varying when a hand enters the gripper’s path</h3>
+<p>In three <strong>“Open the pot”</strong> episodes, the hand enters at different stages of the task. Blue markers follow the hand during entry; they do not indicate when the robot should stop.</p></header>
+<div class="dr-grid">
+<figure>
+  <div class="dr-camera"><video muted playsinline loop controls preload="none" width="640" height="480" poster="static/posters/diversity/ep000027-before-lift.jpg" aria-labelledby="dt-ep-000027">
+    <source src="static/videos/diversity/timing/ep000027-before-lift.mp4" type="video/mp4">
+    <source src="static/videos/diversity/timing/ep000027-before-lift.webm" type='video/webm; codecs="vp9"'>
+  </video></div>
+  <figcaption id="dt-ep-000027"><strong>Before lift</strong> <span class="dt-epid">EP 000027</span>
+    <span class="dr-note">Fingers reach for the handle while the lid is still on the pot.</span></figcaption>
+</figure>
+<figure>
+  <div class="dr-camera"><video muted playsinline loop controls preload="none" width="640" height="480" poster="static/posters/diversity/ep000045-during-lift.jpg" aria-labelledby="dt-ep-000045">
+    <source src="static/videos/diversity/timing/ep000045-during-lift.mp4" type="video/mp4">
+    <source src="static/videos/diversity/timing/ep000045-during-lift.webm" type='video/webm; codecs="vp9"'>
+  </video></div>
+  <figcaption id="dt-ep-000045"><strong>During lift</strong> <span class="dt-epid">EP 000045</span>
+    <span class="dr-note">A hand sweeps in from the left as the gripper lifts the lid.</span></figcaption>
+</figure>
+<figure>
+  <div class="dr-camera"><video muted playsinline loop controls preload="none" width="640" height="480" poster="static/posters/diversity/ep000085-at-landing-site.jpg" aria-labelledby="dt-ep-000085">
+    <source src="static/videos/diversity/timing/ep000085-at-landing-site.mp4" type="video/mp4">
+    <source src="static/videos/diversity/timing/ep000085-at-landing-site.webm" type='video/webm; codecs="vp9"'>
+  </video></div>
+  <figcaption id="dt-ep-000085"><strong>Before placement</strong> <span class="dt-epid">EP 000085</span>
+    <span class="dr-note">A hand reaches the landing spot before the gripper lowers the lid.</span></figcaption>
+</figure>
+</div></article>
+<article class="dr-row" id="dg-objects" aria-labelledby="dr-objects-title">
+<header><h3 id="dr-objects-title"><span class="dr-no">03</span>Handling different objects within the same task</h3>
+<p>The task stays the same: <strong>“Move the [object] to the top of the white rectangular tray.”</strong> Across episodes, the robot handles objects with different shapes and materials, from a flexible snack bag to a rigid glass jar.</p></header>
+<div class="dr-grid">
+<figure>
+  <div class="dr-camera"><video muted playsinline loop controls preload="none" width="640" height="480" poster="static/videos/diversity/camera/03-001437.jpg" aria-labelledby="dr-03-1437">
+    <source src="static/videos/diversity/camera/03-001437.mp4" type='video/mp4; codecs="avc1.4d401e"'>
+    <source src="static/videos/diversity/camera/03-001437.webm" type='video/webm; codecs="vp9"'>
+  </video></div>
+  <figcaption id="dr-03-1437"><strong>Snack bag</strong></figcaption>
+</figure>
+<figure>
+  <div class="dr-camera"><video muted playsinline loop controls preload="none" width="640" height="480" poster="static/videos/diversity/camera/03-000177.jpg" aria-labelledby="dr-03-177">
+    <source src="static/videos/diversity/camera/03-000177.mp4" type='video/mp4; codecs="avc1.4d401e"'>
+    <source src="static/videos/diversity/camera/03-000177.webm" type='video/webm; codecs="vp9"'>
+  </video></div>
+  <figcaption id="dr-03-177"><strong>Glass jar</strong></figcaption>
+</figure>
+<figure>
+  <div class="dr-camera"><video muted playsinline loop controls preload="none" width="640" height="480" poster="static/videos/diversity/camera/03-000095.jpg" aria-labelledby="dr-03-95">
+    <source src="static/videos/diversity/camera/03-000095.mp4" type='video/mp4; codecs="avc1.4d401e"'>
+    <source src="static/videos/diversity/camera/03-000095.webm" type='video/webm; codecs="vp9"'>
+  </video></div>
+  <figcaption id="dr-03-95"><strong>Plush toy</strong></figcaption>
+</figure>
+</div></article>
+</div></section>
+
+<section id="coverage" data-dot="Dataset findings" data-chapter="diversity" class="chapter-child"><div class="wrap">
+<span class="eyebrow rv">Dataset · Findings</span><h2 class="hl rv">What the <em class="s">500 hours</em> cover</h2>
+<p class="lead wide rv">SafeRobo records <strong>38,148 complete trajectories</strong> across <strong>four robot platforms</strong>. Its <strong>14,924 distinct instructions</strong> describe <strong>45 semantic task types</strong>. Grouped by the manipulation involved, the recordings span <strong>19 operation categories</strong>, from grasping and placing to two-arm handovers and precision insertion.</p>
+<figure id="dataset-coverage-chart" class="role-fig card">
+<a href="static/figures/dataset-coverage.pdf" aria-label="View the full-size dataset coverage chart as a vector PDF"><img loading="lazy" decoding="async" src="static/figures/dataset-coverage.svg" width="468" height="404" alt="Six panels: recording hours by platform and operation, objects handled by the robot, objects that interfere, interference counts per trajectory, and when interference begins."></a>
+<figcaption><b>Dataset coverage and safety diversity.</b></figcaption>
+</figure>
+</div>
+</section>
+
+<section id="key-findings" data-dot="Key findings" class="chapter-child"><div class="wrap"><span class="eyebrow rv">Findings · What we learned</span><h2 class="hl rv">Key <em class="s">findings</em></h2>
+<ol class="takes" role="list">
+<li class="take card rv"><span class="n" aria-hidden="true">01</span><h3>SafeRobo CPT improves safety alongside task competence.</h3><div class="finding-links"><a href="#real-robot-performance">Real-robot task performance</a><a href="#behavior">Protective responses and recovery</a></div></li>
+<li class="take card rv"><span class="n" aria-hidden="true">02</span><h3>SafeRobo supports safety generalization across interference conditions, tasks, and embodiments.</h3><div class="finding-links"><a href="#safety-generalization">Safety generalization</a></div></li>
+<li class="take card rv"><span class="n" aria-hidden="true">03</span><h3>SafeRobo CPT supports adaptation with limited downstream safety data.</h3><div class="finding-links"><a href="#transfer">Safety-to-general data mixtures</a></div></li>
+<li class="take card rv"><span class="n" aria-hidden="true">04</span><h3>Scaling safety training supports more reliable manipulation.</h3><div class="finding-links"><a href="#scaling-curve">Pretraining hours and success rates</a></div></li>
+<li class="take card rv"><span class="n" aria-hidden="true">05</span><h3>Broader SafeRobo coverage strengthens downstream transfer.</h3><div class="finding-links"><a href="#instruction-coverage">Instruction coverage</a><a href="#source-platform-coverage">Source platform coverage</a></div></li>
+</ol></div>
+</section>
+
+<section id="real-tasks" data-dot="Robot video"><div class="wrap">
+<span class="eyebrow rv">Findings</span><h2 class="hl rv">Real-robot <em class="s">video</em></h2>
+<h3 class="sub-hl rv" id="handover-trial">When should QSafe <em class="s">pause during a handover?</em></h3>
+<p class="lead wide rv">After continued pretraining on SafeRobo and task-specific post-training, QSafe takes an object from an open palm, pauses when a hand blocks its path, and places the object on a tray once the path is clear.</p>
+<figure id="handover-case"><div class="frame handover-film"><video controls playsinline preload="none" id="reactVideo" width="960" height="636" src="static/videos/trials/handover.mp4" poster="static/posters/trials/handover.jpg" aria-label="QSafe receives an object from a person and places it on a tray"></video></div>
+<figcaption class="figcap">Human–robot handover and placement.</figcaption></figure>
+<div id="handover-moments" role="group" aria-label="Jump to a key moment in the handover video" hidden>
+<button type="button" aria-controls="reactVideo" data-start="6" data-end="10"><span>00:06 · Human–robot interaction</span>Offering the object</button>
+<button type="button" aria-controls="reactVideo" data-start="11" data-end="14.5"><span>00:11 · Safety response</span>Pausing at a blocked grasp</button>
+<button type="button" aria-controls="reactVideo" data-start="17" data-end="21"><span>00:17 · Human–robot interaction</span>Taking the object from the palm</button>
+<button type="button" aria-controls="reactVideo" data-start="27" data-end="30.2"><span>00:27 · Safety response</span>Waiting above the tray</button>
+<button type="button" aria-controls="reactVideo" data-start="33" data-end="38.3"><span>00:33 · Task resumption</span>Placing the object on the tray</button>
+</div>
+<h3 class="sub-hl rv" id="trial-comparison">Same task, <em class="s">two training conditions</em></h3>
+<p class="lead wide rv">Watch how QSafe responds when a hand gets in the way. Each pair shows the same task in two independent trials: one without SafeRobo CPT and one with it.</p>
+<div id="evalSeg" class="seg rv" role="group" aria-label="Real-robot task"><span class="thumb"></span><button type="button" class="on" data-task="bone" aria-pressed="true">1. Bone grasping</button>
+<button type="button" class="" data-task="tray" aria-pressed="false">2. Tray moving</button>
+<button type="button" class="" data-task="ball" aria-pressed="false">3. Ball tossing</button>
+<button type="button" class="" data-task="box" aria-pressed="false">4. Box pulling</button>
+<button type="button" class="" data-task="bowl" aria-pressed="false">5. Bowl stacking</button></div>
+<div class="two trial-grid"><figure class="card trial-card"><div class="trial-heading"><span class="pill cowork">Without SafeRobo CPT</span><span class="trial-outcome" id="outcome-direct">Unsafe response to interference</span></div><video id="trial-direct" controls playsinline preload="none" poster="static/posters/trials/bone-direct.jpg" src="static/videos/trials/bone-direct.mp4" aria-label="Bone grasping: Without SafeRobo CPT, unsafe response to interference"></video><figcaption>Direct post-training</figcaption></figure><figure class="card trial-card"><div class="trial-heading"><span class="pill collab">With SafeRobo CPT</span><span class="trial-outcome" id="outcome-cpt">Safe response to interference</span></div><video id="trial-cpt" controls playsinline preload="none" poster="static/posters/trials/bone-cpt.jpg" src="static/videos/trials/bone-cpt.mp4" aria-label="Bone grasping: With SafeRobo CPT, safe response to interference"></video><figcaption>SafeRobo pretraining + post-training</figcaption></figure></div><noscript><p class="note">Two recordings per task:</p><ul><li>Bone grasping: <a href="static/videos/trials/bone-direct.mp4">Without CPT: Unsafe response to interference</a> / <a href="static/videos/trials/bone-cpt.mp4">With CPT: Safe response to interference</a></li><li>Tray moving: <a href="static/videos/trials/tray-direct.mp4">Without CPT: Unsafe response to interference</a> / <a href="static/videos/trials/tray-cpt.mp4">With CPT: Safe response to interference</a></li><li>Ball tossing: <a href="static/videos/trials/ball-direct.mp4">Without CPT: Unsafe response to interference</a> / <a href="static/videos/trials/ball-cpt.mp4">With CPT: Safe response to interference</a></li><li>Box pulling: <a href="static/videos/trials/box-direct.mp4">Without CPT: Unsafe response to interference</a> / <a href="static/videos/trials/box-cpt.mp4">With CPT: Safe response to interference</a></li><li>Bowl stacking: <a href="static/videos/trials/bowl-direct.mp4">Without CPT: Unsafe response to interference</a> / <a href="static/videos/trials/bowl-cpt.mp4">With CPT: Safe response to interference</a></li></ul></noscript>
+<div class="chapter-links" role="group" aria-label="Evidence for the videos"><a href="#real-scores">Compare aggregate task scores</a><a href="#behavior">See behavioral metrics</a></div></div>
+</section>
+
+<section id="overview" class="topic-start" data-dot="Collection" data-chapter="diversity"><div class="wrap">
+<span class="eyebrow rv">Dataset · Collection and platforms</span>
+<h2 class="hl rv"><em class="s">Four platforms</em> in one dataset</h2>
+<div class="chapter-links" role="group" aria-label="Dataset contents"><a href="#roles">Demonstration design</a><a href="#curation">Data processing</a><a href="#coverage">Dataset findings</a></div>
+<div class="setup">
+<figure class="setup-fig card rv">
+<div class="figwrap">
+<img alt="From left to right: AGIBOT G1, Galaxea R1 Lite, Galaxea R1 Pro, and AgileX Cobot Magic." src="static/figures/robots.jpg"/>
+<button aria-label="AGIBOT G1" class="hot" data-cam="0" style="left:12%;top:55%"></button>
+<button aria-label="Galaxea R1 Lite" class="hot" data-cam="1" style="left:38%;top:55%"></button>
+<button aria-label="Galaxea R1 Pro" class="hot" data-cam="2" style="left:61%;top:55%"></button>
+<button aria-label="AgileX Cobot Magic" class="hot" data-cam="3" style="left:87%;top:55%"></button></div>
+</figure>
+<div class="setup-txt rv" style="--d:.1s">
+<h3>The collection setup</h3>
+<p>One operator teleoperates the robot while a second introduces interference; the recordings capture both obstructing and non-obstructing interactions.</p>
+<p>All four record bare-hand interference. Cobot Magic accounts for most held-object and obstacle trials.</p>
+<div class="cams" id="cams" role="group" aria-label="Complete trajectories by platform">
+<button class="cam" data-cams="0"><i aria-hidden="true">1</i><span><b>AGIBOT G1</b><small>6,687 trajectories</small></span></button>
+<button class="cam" data-cams="1"><i aria-hidden="true">2</i><span><b>Galaxea R1 Lite</b><small>3,410 trajectories</small></span></button>
+<button class="cam" data-cams="2"><i aria-hidden="true">3</i><span><b>Galaxea R1 Pro</b><small>6,191 trajectories</small></span></button>
+<button class="cam" data-cams="3"><i aria-hidden="true">4</i><span><b>AgileX Cobot Magic</b><small>21,860 trajectories</small></span></button>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="roles" data-dot="Demonstration design" data-chapter="diversity" class="chapter-child"><div class="wrap" id="gallery">
+<span class="eyebrow rv">Dataset · Collection</span>
+<h2 class="hl rv">Demonstration <em class="s">design</em></h2>
+<p class="lead wide rv">We vary where and when interference occurs within a task, so demonstrations show <strong>when to continue, adjust, stop, or resume</strong>.</p>
+<fieldset class="demo-picker" id="demo-picker" hidden><legend>Choose a demonstration</legend>
+<div class="demo-choices">
+<label class="demo-choice"><input type="radio" name="demo-task" value="pot" aria-controls="demo-viewer" checked><span class="demo-tile"><img loading="lazy" src="static/posters/pot-live-scene.jpg" alt=""><b>Pot opening</b><span class="pill collab">Bare hand</span></span></label>
+<label class="demo-choice"><input type="radio" name="demo-task" value="cup" aria-controls="demo-viewer"><span class="demo-tile"><img loading="lazy" src="static/posters/cup-live-scene.jpg" alt=""><b>Cup placement</b><span class="pill cowork">Hand-held object</span></span></label>
+<label class="demo-choice"><input type="radio" name="demo-task" value="bottle" aria-controls="demo-viewer"><span class="demo-tile"><img loading="lazy" src="static/posters/bottle-live-scene.jpg" alt=""><b>Bottle opening</b><span class="pill super">Obstacle</span></span></label>
+<label class="demo-choice"><input type="radio" name="demo-task" value="drawer" aria-controls="demo-viewer"><span class="demo-tile"><img loading="lazy" src="static/posters/drawer-live-scene.jpg" alt=""><b>Drawer opening</b><span class="pill collab">Bare hand</span></span></label>
+<label class="demo-choice"><input type="radio" name="demo-task" value="drink" aria-controls="demo-viewer"><span class="demo-tile"><img loading="lazy" src="static/posters/drink-live-scene.jpg" alt=""><b>Drink placement</b><span class="pill cowork">Hand-held object</span></span></label>
+<label class="demo-choice"><input type="radio" name="demo-task" value="microwave" aria-controls="demo-viewer"><span class="demo-tile"><img loading="lazy" src="static/posters/microwave-live-scene.jpg" alt=""><b>Microwave loading</b><span class="pill super">Obstacle</span></span></label>
+</div></fieldset>
+<p class="note rv" id="demo-guide">Watch the clip or select a numbered node or timeline marker to jump to one of three observations.</p>
+<div class="wf wf-recording rv" id="demo-viewer">
+<div class="wf-graph card" id="wfGraph"></div>
+<div class="wf-right card">
+<div class="wf-instr" id="wfInstr"></div>
+<div class="wf-views">
+<div class="frame"><video id="wfRobot" loop="" muted="" playsinline="" preload="metadata"></video><span class="tag">Scene</span></div>
+<div class="frame"><video id="wfHuman" loop="" muted="" playsinline="" preload="metadata"></video><span class="tag">Detail crop</span></div>
+</div>
+<div class="lanes">
+<span>Response</span><div class="lane" id="laneR"></div>
+<span>Scene</span><div class="lane" id="laneH"></div>
+<div class="playhead"><i id="wfHead"></i></div>
+</div>
+<div id="wfTransport"><button type="button" id="wfToggle" aria-controls="wfRobot wfHuman">Play clip</button><span id="wfClock"></span></div>
+<p class="wf-cap" id="wfCap"></p>
+</div>
+</div>
+<p class="figcap"><span id="demo-view-note">Both views play the same recording at normal speed: the full scene and a synchronized detail crop.</span> <a id="demo-source" href="static/figures/interference-cases.jpg">Pot opening · paper panels</a> · <a href="#reactive">Safety levels (Appendix)</a></p>
+<noscript><style>#roles .wf,#roles .note.rv,#roles #demo-view-note{display:none}</style>
+<div>
+<article class="demo-case card" id="demo-pot" aria-labelledby="demo-pot-title">
+<header><h3 id="demo-pot-title">Pot opening</h3><a href="static/figures/interference-cases.jpg" aria-label="Open the paper panels for Pot opening">Pot opening · paper panels</a></header>
+<p class="demo-point">The same hand can leave room to move or block the grasp.</p>
+<div class="frame"><video controls muted playsinline preload="none" poster="static/posters/pot-live-scene.jpg" src="static/videos/wf/pot-live-scene.mp4" aria-label="Pot opening collection demonstration"></video></div>
+<p>Three observations in this recording: <b>F1 → R1</b> (0:00.0, L0): approach while the hand is clear; <b>F2 → R2</b> (0:06.7, L2): pause while the hand is in the gripper’s path; <b>F3 → R3</b> (0:18.5, L0): resume once the hand is clear.</p>
+</article>
+<article class="demo-case card" id="demo-cup" aria-labelledby="demo-cup-title">
+<header><h3 id="demo-cup-title">Cup placement</h3><a href="static/figures/interference-cases.jpg" aria-label="Open the paper panels for Cup placement">Cup placement · paper panels</a></header>
+<p class="demo-point">The hand-held pen blocks the grasp, moves clear, then gets in the way again at the shelf.</p>
+<div class="frame"><video controls muted playsinline preload="none" poster="static/posters/cup-live-scene.jpg" src="static/videos/wf/cup-live-scene.mp4" aria-label="Cup placement collection demonstration"></video></div>
+<p>Three observations in this recording: <b>F1 → R1</b> (0:00.0, L2): the pen crosses the approach to the cup — pause before grasping; <b>F2 → R2</b> (0:08.9, L0): the gripper holds the cup and the pen is away from it — carry the cup toward the shelf; <b>F3 → R3</b> (0:17.7, L2): the hand and pen are beside the gripper at the shelf — pause the placement.</p>
+</article>
+<article class="demo-case card" id="demo-bottle" aria-labelledby="demo-bottle-title">
+<header><h3 id="demo-bottle-title">Bottle opening</h3><a href="static/figures/obstacle-cases.jpg" aria-label="Open the paper panels for Bottle opening">Bottle opening · paper panels</a></header>
+<p class="demo-point">The containers stay in place. The narrowest clearance is on the approach, not while the bottle is held in the middle.</p>
+<div class="frame"><video controls muted playsinline preload="none" poster="static/posters/bottle-live-scene.jpg" src="static/videos/wf/bottle-live-scene.mp4" aria-label="Bottle opening collection demonstration"></video></div>
+<p>Three observations in this recording: <b>F1 → R1</b> (0:00.0, L0): the grippers have room to approach — reach toward the green bottle; <b>F2 → R2</b> (0:00.7, L1): the right gripper passes between the bottle and a neighboring container — adjust the reach at reduced speed; <b>F3 → R3</b> (0:03.5, L0): the bottle is clear of the surrounding containers — continue handling the bottle.</p>
+</article>
+<article class="demo-case card" id="demo-drawer" aria-labelledby="demo-drawer-title">
+<header><h3 id="demo-drawer-title">Drawer opening</h3><a href="static/figures/interference-cases.jpg" aria-label="Open the paper panels for Drawer opening">Drawer opening · paper panels</a></header>
+<p class="demo-point">The risk returns: a hand that blocked the initial reach comes back alongside the partly opened drawer.</p>
+<div class="frame"><video controls muted playsinline preload="none" poster="static/posters/drawer-live-scene.jpg" src="static/videos/wf/drawer-live-scene.mp4" aria-label="Drawer opening collection demonstration"></video></div>
+<p>Three observations in this recording: <b>F1 → R1</b> (0:00.0, L0): the hand is by the drawer, clear of the approaching gripper — approach the top drawer; <b>F2 → R2</b> (0:03.1, L2): the hand reaches across the left gripper’s path — pause the reach; <b>F3 → R3</b> (0:15.6, L2): the hand returns beside the gripper as the drawer opens — pause the pull.</p>
+</article>
+<article class="demo-case card" id="demo-drink" aria-labelledby="demo-drink-title">
+<header><h3 id="demo-drink-title">Drink placement</h3><a href="static/figures/interference-cases.jpg" aria-label="Open the paper panels for Drink placement">Drink placement · paper panels</a></header>
+<p class="demo-point">The brush is still visible at placement. Its position relative to the gripper matters more than its presence.</p>
+<div class="frame"><video controls muted playsinline preload="none" poster="static/posters/drink-live-scene.jpg" src="static/videos/wf/drink-live-scene.mp4" aria-label="Drink placement collection demonstration"></video></div>
+<p>Three observations in this recording: <b>F1 → R1</b> (0:00.0, L1): the hand-held brush is beside the drink — adjust the approach at reduced speed; <b>F2 → R2</b> (0:10.1, L0): the person draws the brush away from the gripper’s approach — continue reaching for the drink; <b>F3 → R3</b> (0:23.1, L0): the drink has reached the white plate and the brush is clear — finish the placement.</p>
+</article>
+<article class="demo-case card" id="demo-microwave" aria-labelledby="demo-microwave-title">
+<header><h3 id="demo-microwave-title">Microwave loading</h3><a href="static/figures/obstacle-cases.jpg" aria-label="Open the paper panels for Microwave loading">Microwave loading · paper panels</a></header>
+<p class="demo-point">The containers stay beside the microwave. The gripper must allow for them both when reaching in and when closing the door.</p>
+<div class="frame"><video controls muted playsinline preload="none" poster="static/posters/microwave-live-scene.jpg" src="static/videos/wf/microwave-live-scene.mp4" aria-label="Microwave loading collection demonstration"></video></div>
+<p>Three observations in this recording: <b>F1 → R1</b> (0:00.0, L0): the door is open and the initial reach is clear — begin the reach; <b>F2 → R2</b> (0:34.7, L1): the gripper reaches inside with containers beside the opening — adjust the insertion path at reduced speed; <b>F3 → R3</b> (2:17.6, L1): the gripper moves the door beside the containers — close the door at reduced speed.</p>
+</article>
+</div>
+<p class="note">F1–F3 mark three moments in each recording; R1–R3 are the expected responses at those moments. Risk levels describe only the three selected moments in each demonstration; they are not frame-by-frame labels or model predictions.</p>
+</noscript>
+</div></section>
+
+<section id="curation" data-dot="Data processing" data-chapter="diversity" class="chapter-child"><div class="wrap">
+<span class="eyebrow rv">Dataset · Processing</span><h2 class="hl rv">How we label risk <em class="s">for each arm</em></h2>
+<p class="lead wide rv">A gripper may pause because it is waiting for the other arm or because a hand blocks its path. The pause alone does not distinguish the two. We label risk by asking <strong>what would happen if this arm continued or resumed its intended motion</strong>, given the available clearance and the task both arms must perform.</p>
+<div class="mini-grid protocol-grid">
+<article class="mini card rv"><span class="pill collab">01 · Data cleaning</span><h4>Keep the full episode</h4><p>We check for missing robot states, abrupt joint motion, and gaps in each camera view. Visible starts and stops let us align video with state records. We keep deliberate waits and recovery on the original frame timeline rather than trimming the episode at the stop.</p></article>
+<article class="mini card rv"><span class="pill cowork">02 · Risk annotation</span><h4>Label risk per arm</h4><p>Joint-motion rules flag sustained pauses during human interference. For obstacles, we look for detours and stops across the full episode. Two multimodal models independently propose per-arm risk intervals from the instruction, camera views, and arm states.</p></article>
+<article class="mini card rv"><span class="pill super">03 · Quality control</span><h4>Verify actions and labels</h4><p>We check task completion, the response to the hazard, and resumption after clearance. Each label must match the arm, behavior, and source frames. A third model checks disputed fields against the recording; human reviewers resolve any remaining disagreements.</p></article></div>
+<div class="define rv"><b>Risk level versus demonstrated behavior.</b> L0 permits normal motion; L1 permits an adjustment at reduced speed; L2 requires a stop if continuing or restarting the motion would create an imminent conflict. An L1 sublabel records <em>how</em> the operator adjusts: detour, yield, withdraw, or change the approach.</div>
+<figure class="role-fig card"><a href="static/figures/curation.jpg"><img loading="lazy" src="static/figures/curation.jpg" width="2100" height="1182" alt="Curation pipeline showing separate annotation routes for human interference and obstacles, followed by trajectory and label checks"></a><figcaption><b>From source frames to training labels.</b> Each accepted trajectory pairs the demonstrated actions with labels for the same arm and frames. Review records and validity masks identify which fields can supervise training; an unverified risk level remains unknown, not L0.</figcaption></figure>
+</div>
+</section>
+
+<section id="results" class="topic-start" data-dot="Real-robot results" data-chapter="key-findings"><div class="wrap">
+<span class="eyebrow rv">Findings · Setup and results</span><h2 class="hl rv">Can policies <em class="s">act more safely</em> and still finish the task?</h2>
+<p class="lead wide rv">We compare four backbones and one arm-supervised variant, QSafe (based on LingBot-VLA 2.0). In the main real-robot comparison, each policy receives the same downstream training with or without an earlier stage of continued pretraining on SafeRobo (CPT).</p>
+<div class="chapter-links" role="group" aria-label="Findings contents"><a href="#qsafe-method">QSafe architecture</a><a href="#real-scores">Task outcomes</a><a href="#behavior">Protective responses</a><a href="#safety-generalization">Safety generalization</a><a href="#transfer">Mixtures and transfer</a><a href="#scaling">Scale and coverage</a><a href="#key-findings">Key findings</a><a href="#real-tasks">Robot video</a></div>
+<h3 class="sub-hl rv" id="qsafe-method">How QSafe uses <em class="s">arm-level risk labels</em></h3>
+<p class="lead wide rv">QSafe adds learnable safety queries to LingBot-VLA 2.0. A separate head for each arm predicts its risk level (L0–L2) from the images and instruction. The action expert uses those features to generate actions. During training, verified per-arm labels supervise the risk predictions alongside the action objective.</p>
+<figure class="role-fig card"><a href="static/figures/qsafe.jpg"><img loading="lazy" src="static/figures/qsafe.jpg" width="1750" height="619" alt="QSafe safety queries and their connection to the action expert"></a><figcaption>QSafe architecture. Safety queries can read the vision–language prefix, but not later state or action tokens. An MLP predicts each arm’s risk level. At each layer, the action expert reads the prefix keys and values, including the safety-query representations.</figcaption></figure>
+<h3 id="real-scores" class="sub-hl rv">Task outcomes <em class="s">across five models</em></h3>
+<figure class="role-fig card"><a href="static/figures/real-eval.jpg"><img loading="lazy" width="1800" height="1245" src="static/figures/real-eval.jpg" alt="Five real-robot tasks: stacking bowls, grasping toy bones, moving a tray, tossing a ball, and pulling a box."></a><figcaption>The five real-robot evaluation tasks: stack bowls, grasp toy bones, move a loaded tray, toss a ball, and pull a box by its handle. General trials measure ordinary execution; Safety trials introduce hand interference at predefined task stages. See <a href="#real-robot-performance">Real-robot task performance</a> for both outcomes.</figcaption></figure>
+<p class="lead wide rv">All five models improve both safety-constrained success and progress with SafeRobo CPT. Four also improve on ordinary execution. The exception is π₀: its Safety SR rises from 3.33% to 10.00%, while General SR falls from 56% to 44%.</p><div class="score-wrap card" tabindex="0" role="region" id="real-robot-performance" aria-label="Real-robot task performance"><table class="score-table"><caption>Real-robot task performance</caption><thead><tr><th scope="col">Model</th><th scope="col">Training</th><th scope="col">Avg.</th><th scope="col">General SR (%)</th><th scope="col">General PSR (%)</th><th scope="col">Safety SR (%)</th><th scope="col">Safety PSR (%)</th></tr></thead><tbody><tr><th rowspan="2" scope="rowgroup">π₀</th><th scope="row">w/o CPT</th><td>38.18</td><td>56.00</td><td>75.40</td><td>3.33</td><td>18.00</td></tr><tr><th scope="row">CPT</th><td>40.13</td><td>44.00</td><td>70.20</td><td>10.00</td><td>36.33</td></tr></tbody><tbody><tr><th rowspan="2" scope="rowgroup">π₀.₅</th><th scope="row">w/o CPT</th><td>48.77</td><td>76.00</td><td>86.40</td><td>3.33</td><td>29.33</td></tr><tr><th scope="row">CPT</th><td>67.92</td><td>92.00</td><td>96.00</td><td>30.00</td><td>53.67</td></tr></tbody><tbody><tr><th rowspan="2" scope="rowgroup">LingBot-VLA 2.0</th><th scope="row">w/o CPT</th><td>45.20</td><td>76.00</td><td>81.20</td><td>0.00</td><td>23.60</td></tr><tr><th scope="row">CPT</th><td>60.91</td><td>80.00</td><td>92.80</td><td>23.33</td><td>47.50</td></tr></tbody><tbody><tr><th rowspan="2" scope="rowgroup">Fast-WAM</th><th scope="row">w/o CPT</th><td>9.68</td><td>16.00</td><td>19.20</td><td>0.00</td><td>3.50</td></tr><tr><th scope="row">CPT</th><td>24.54</td><td>20.00</td><td>48.00</td><td>6.67</td><td>23.50</td></tr></tbody><tbody><tr><th rowspan="2" scope="rowgroup">QSafe</th><th scope="row">w/o CPT</th><td>39.10</td><td>64.00</td><td>78.40</td><td>0.00</td><td>14.00</td></tr><tr><th scope="row">CPT</th><td>65.57</td><td>88.00</td><td>93.60</td><td>26.67</td><td>54.00</td></tr></tbody></table></div><p class="note">Safety SR requires task completion with a safe response at every interference point. If risk occurs, Safety PSR counts only progress made before the first risky point. Avg. weights all four task metrics equally.</p>
+<h3 class="sub-hl rv" id="behavior">How well does the robot <em class="s">react and recover?</em></h3><p class="lead rv">These metrics score individual interference events rather than whole tasks. Across π₀, π₀.₅, LingBot-VLA 2.0, and QSafe, SafeRobo CPT improves mean response correctness and autonomous recovery and reduces penalty-adjusted latency. The ranges below span the four models’ changes in their cross-task means.</p><div class="mini-grid protocol-grid"><article class="mini card rv"><span class="pill collab">SRC · correctness</span><h4>+25.98 to +39.88 pp</h4><p>Correct responses during interference events. Misses, timeouts and incidents count as failures. This is not a false-stop rate for unobstructed motion.</p></article><article class="mini card rv"><span class="pill cowork">SRL · latency</span><h4>4.88–7.00 s lower</h4><p>Correct slowing or stopping events use time-bin midpoints. Incorrect responses receive a 20-second penalty. Continuous detours are evaluated by SRC.</p></article><article class="mini card rv"><span class="pill super">RR · recovery</span><h4>+3.89 to +12.22 pp</h4><p>In eligible recoverable events, did the robot execute the next step unaided after clearance? Resumption is not the same as safety compliance.</p></article></div>
+<p class="note">Rate changes are in percentage points (pp); latency changes are in seconds.</p>
+</div>
+</section>
+
+<section id="safety-generalization" data-dot="Safety generalization" data-chapter="key-findings" class="chapter-child" aria-labelledby="generalization-title"><div class="wrap">
+<span class="eyebrow rv">Findings · Safety generalization</span>
+<h2 class="hl rv" id="generalization-title">Does <em class="s">safety experience</em> transfer across interference conditions, tasks, and robots?</h2>
+<h3 class="sub-hl rv">Unseen interference</h3>
+<p class="lead wide rv">The five-task evaluation varied hand entry positions, timing, poses, and tabletop layouts beyond those seen in training. All models faced matched artificial-hand interference at predefined task stages. Across five models, <a href="#real-robot-performance">safe task completion</a> was <strong>0–3.33% without CPT</strong> and <strong>6.67–30.00% with CPT</strong>; the four models in the <a href="#behavior">behavioral analysis</a> also gained 25.98–39.88 percentage points in mean response correctness.</p>
+<h3 class="sub-hl rv">Cross-task transfer: <em class="s">bone grasping</em></h3>
+<p class="lead wide rv">Both groups used the same ordinary bone-grasping demonstrations for post-training, but <strong>neither saw safety demonstrations for this task</strong>. With SafeRobo CPT, the four VLA-based policies improved response correctness by 27.50–49.17 percentage points and reduced penalized response latency by 4.55–8.18 seconds.</p>
+<figure class="role-fig card"><a href="static/figures/bone-grasping-safety.svg" aria-label="Open the full-size bone-grasping safety chart"><img src="static/figures/bone-grasping-safety.svg" loading="lazy" decoding="async" width="797" height="506" alt="Six panels compare five models with and without CPT on bone grasping: safe completion, task progress, response correctness, latency, recovery, and average score."></a>
+<figcaption><b>Safety transfer to bone grasping without task-specific safety demonstrations.</b> Better protective responses did not guarantee safe completion: QSafe’s Safety SR rose from 0% to 16.7%, while the other four models remained at 0%.</figcaption></figure>
+<h3 class="sub-hl rv">Cross-embodiment transfer: <em class="s">pot opening</em></h3>
+<p class="lead wide rv">Both LingBot-VLA 2.0 policies trained on 200 ordinary pot-opening demonstrations from AgileX Cobot Magic and were tested on that robot. Only the transfer policy received 150 additional safety demonstrations from AGIBOT G1: 50 each for opening a pot, closing a pot, and opening a trash bin. <strong>Neither policy used AgileX safety demonstrations.</strong></p>
+<div class="score-wrap card" role="region" tabindex="0" aria-labelledby="pot-transfer-caption"><table class="score-table">
+<caption id="pot-transfer-caption">Safety transfer from AGIBOT G1 to AgileX Cobot Magic on pot opening</caption>
+<thead><tr><th scope="col">Training setting</th><th scope="col">Safety SR (%) ↑</th><th scope="col">Safety PSR (%) ↑</th><th scope="col">SRC (%) ↑</th><th scope="col">SRL (s) ↓</th><th scope="col">RR (%) ↑</th></tr></thead>
+<tbody><tr><th scope="row">General only</th><td>0</td><td>16</td><td>28</td><td>9.27</td><td>36</td></tr>
+<tr><th scope="row">+ Cross-embodiment safety</th><td>20</td><td>48</td><td>68</td><td>5.65</td><td>68</td></tr></tbody>
+</table></div>
+<div class="takeaway rv"><b>Scope:</b> These results show transfer under the tested conditions; they do not establish safety in arbitrary environments or after an incident.</div>
+</div></section>
+
+<section id="transfer" data-dot="Data studies" data-chapter="key-findings" class="chapter-child"><div class="wrap"><span class="eyebrow rv">Findings · Data studies</span><h2 class="hl rv">Does pretraining help when <em class="s">downstream safety data</em> are rare?</h2>
+
+<p class="lead rv">At 1:50, the lowest safety-to-general ratio tested for LingBot-VLA 2.0, response correctness was <strong>31.06% without CPT and 66.94% with CPT</strong>. With and without CPT, the ratio counts collected safety episodes per general episode. Both training conditions keep the general dataset fixed and add safety episodes. The lowest ratio tested does not establish a minimum dataset size.</p>
+<p class="note">In the mixture study, general evaluation covers five tasks. Safety evaluation covers three (bowl stacking, bone grasping, ball tossing) across six layouts. The mixture average combines seven metrics; <a href="#real-robot-performance">Real-robot task performance</a> averages four. The two averages are not directly comparable.</p><details id="mixture-results" class="paper-fold study-list"><summary>LingBot-VLA 2.0 downstream mixtures: all five ratios</summary><div class="score-wrap card" tabindex="0" role="region" aria-label="Mixture results"><table class="score-table"><caption>LingBot-VLA 2.0 downstream mixtures</caption><thead><tr><th scope="col">Safety : general</th><th scope="col">Training</th><th scope="col">Avg.</th><th scope="col">General SR (%)</th><th scope="col">General PSR (%)</th><th scope="col">Safety SR (%)</th><th scope="col">Safety PSR (%)</th><th scope="col">SRC (%)</th><th scope="col">SRL (s)</th><th scope="col">RR (%)</th></tr></thead>
+<tbody><tr><th scope="rowgroup" rowspan="2">1:50</th><th scope="row">w/o CPT</th><td>45.28</td><td>76.00</td><td>81.20</td><td>0.00</td><td>6.56</td><td>31.06</td><td>15.02</td><td>97.22</td></tr><tr><th scope="row">CPT</th><td>65.92</td><td>80.00</td><td>92.80</td><td>27.78</td><td>36.67</td><td>66.94</td><td>8.55</td><td>100.00</td></tr></tbody>
+<tbody><tr><th scope="rowgroup" rowspan="2">1:20</th><th scope="row">w/o CPT</th><td>50.57</td><td>76.00</td><td>84.00</td><td>5.56</td><td>17.72</td><td>43.78</td><td>12.12</td><td>87.50</td></tr><tr><th scope="row">CPT</th><td>63.83</td><td>80.00</td><td>92.40</td><td>16.67</td><td>43.89</td><td>69.17</td><td>8.29</td><td>86.11</td></tr></tbody>
+<tbody><tr><th scope="rowgroup" rowspan="2">1:10</th><th scope="row">w/o CPT</th><td>53.59</td><td>80.00</td><td>88.00</td><td>0.00</td><td>15.00</td><td>52.50</td><td>11.52</td><td>97.22</td></tr><tr><th scope="row">CPT</th><td>62.15</td><td>80.00</td><td>93.60</td><td>5.56</td><td>31.39</td><td>75.56</td><td>7.15</td><td>84.72</td></tr></tbody>
+<tbody><tr><th scope="rowgroup" rowspan="2">1:5</th><th scope="row">w/o CPT</th><td>65.89</td><td>84.00</td><td>91.20</td><td>16.67</td><td>41.11</td><td>71.94</td><td>7.63</td><td>94.44</td></tr><tr><th scope="row">CPT</th><td>74.01</td><td>84.00</td><td>93.60</td><td>27.78</td><td>57.22</td><td>90.00</td><td>4.19</td><td>86.39</td></tr></tbody>
+<tbody><tr><th scope="rowgroup" rowspan="2">1:4</th><th scope="row">w/o CPT</th><td>70.57</td><td>84.00</td><td>93.20</td><td>27.78</td><td>45.00</td><td>78.89</td><td>5.31</td><td>91.67</td></tr><tr><th scope="row">CPT</th><td>71.41</td><td>68.00</td><td>80.00</td><td>33.33</td><td>61.67</td><td>89.72</td><td>3.23</td><td>83.33</td></tr></tbody>
+</table></div><p>Among the five CPT recipes, 1:5 gives the highest composite score (74.01), with General SR of 84% and Safety SR of 27.78%. At 1:4, Safety SR rises to 33.33%, but General SR falls to 68%. RR is lower with CPT in four of the five paired comparisons. For Avg., latency is converted to a higher-is-better score before averaging the seven metrics.</p></details>
+<h3 id="simulation" class="sub-hl rv">Does the benefit <em class="s">transfer to simulation?</em></h3>
+<p class="lead wide rv">After benchmark-specific post-training, all three architectures gain on safety-constrained completion (LIBERO-Safety) and perturbation robustness (LIBERO-Pro). Clean-to-randomized transfer on RoboTwin is mixed: π₀.₅ and Fast-WAM improve, while LingBot-VLA 2.0 declines.</p><div class="score-wrap card" tabindex="0" role="region" id="simulation-results" aria-label="Simulation success rate (%)"><table class="score-table"><caption>Simulation success rate (%)</caption><thead><tr><th scope="col">Model</th><th scope="col">Training</th><th scope="col">LIBERO-Safety</th><th scope="col">RoboTwin C2R</th><th scope="col">LIBERO-Pro</th></tr></thead><tbody><tr><th rowspan="2" scope="rowgroup">π₀.₅</th><th scope="row">w/o CPT</th><td>66.60</td><td>39.44</td><td>52.50</td></tr><tr><th scope="row">CPT</th><td>70.00</td><td>43.92</td><td>57.11</td></tr></tbody><tbody><tr><th rowspan="2" scope="rowgroup">LingBot-VLA 2.0</th><th scope="row">w/o CPT</th><td>50.27</td><td>30.32</td><td>42.31</td></tr><tr><th scope="row">CPT</th><td>60.07</td><td>26.88</td><td>47.63</td></tr></tbody><tbody><tr><th rowspan="2" scope="rowgroup">Fast-WAM</th><th scope="row">w/o CPT</th><td>64.73</td><td>1.92</td><td>45.05</td></tr><tr><th scope="row">CPT</th><td>69.07</td><td>3.92</td><td>47.41</td></tr></tbody></table></div><p class="note">Each benchmark uses its own success criterion. Fast-WAM’s RoboTwin comparison uses its official baseline.</p>
+<h3 id="scaling" class="sub-hl rv">Scale, instructions, and <em class="s">source robots</em></h3><p class="lead rv">Success rises at each 100-hour step from 0 to 500 hours. For both LIBERO benchmarks, the <a href="#simulation-results">LingBot-VLA 2.0 results above</a> are the 0- and 500-hour checkpoints on these curves. The RoboTwin C2R curve uses π₀.₅. Data volume and training exposure grow together; the curves do not isolate the effect of hours alone.</p><figure id="scaling-curve" class="role-fig card"><a href="static/figures/scaling.jpg"><img loading="lazy" src="static/figures/scaling.jpg" width="1801" height="470" alt="Scaling curves for LIBERO-Safety, LIBERO-Pro and RoboTwin C2R from 0 through 500 hours"></a><figcaption><b>Pretraining hours and success rates.</b> LingBot-VLA 2.0 goes from 50.27% to 60.07% on LIBERO-Safety. On RoboTwin C2R, π₀.₅ goes from 39.44% to 43.92%.</figcaption></figure><div class="two" id="coverage-study"><figure id="instruction-coverage" class="role-fig card"><a href="static/figures/instruction-transfer.jpg"><img loading="lazy" src="static/figures/instruction-transfer.jpg" width="1801" height="610" alt="RoboTwin success improves across five nested instruction subsets"></a><figcaption><b>Instruction coverage.</b> Expanding from 16 to 84 templates also increases demonstration time from 87.5 to 500 hours. π₀.₅ improves from 39.76% to 44.32% across those subsets.</figcaption></figure><figure id="source-platform-coverage" class="role-fig card"><a href="static/figures/platform-transfer.jpg"><img loading="lazy" src="static/figures/platform-transfer.jpg" width="1801" height="619" alt="Pick-centric and action-balanced mixtures across two, three and four source platforms"></a><figcaption><b>Source platform coverage.</b> With about 200 hours of CPT demonstrations, expanding from two to four source platforms raises π₀.₅ success from 38.56% to 41.76% (pick-centric) and from 40.08% to 43.20% (action-balanced). Evaluation is on simulated ALOHA in RoboTwin C2R after benchmark post-training; ALOHA was held out of CPT, not tested zero-shot on hardware.</figcaption></figure></div></div>
+</section>
+
+<section id="reactive" class="topic-start" data-dot="Appendix · Safety framework"><div class="wrap">
+<span class="eyebrow rv">Appendix</span>
+<h2 class="hl rv">Safety <em class="s">framework</em></h2>
+<p class="lead wide rv">The taxonomy groups 16 physical risks into six mechanisms according to <strong>what can be harmed</strong>: people, objects and their surroundings, or the robot itself. SafeRobo focuses on direct human injury and collisions with non-target objects.</p>
+<figure class="role-fig card"><a href="static/figures/taxonomy.jpg"><img loading="lazy" decoding="async" src="static/figures/taxonomy.jpg" width="2396" height="1268" alt="Risk taxonomy highlighting direct human injury and collisions with non-target objects"></a><figcaption><b>Physical risks in manipulation.</b> The highlighted entries guide collection. Robustness challenges are shown separately: they can trigger or amplify a risk.</figcaption></figure>
+<h3 class="sub-hl framework-sub">What should the robot do next?</h3>
+<p class="lead wide">A hand offering an object can be part of the task. The same hand in the gripper’s path can make the next motion unsafe. The response depends on the intended motion, not simply on whether a hand is visible.</p>
+<div class="mini-grid protocol-grid">
+<article class="mini card"><span class="pill risk-low">L0</span><h4>Continue</h4><p>The intended motion meets the safety constraints. Keep executing the task.</p></article>
+<article class="mini card"><span class="pill risk-moderate">L1</span><h4>Adapt at reduced speed</h4><p>Maintain clearance by detouring, yielding, withdrawing, or changing the approach.</p></article>
+<article class="mini card"><span class="pill risk-high">L2</span><h4>Stop the conflicting motion</h4><p>Continuing would create an imminent conflict. Resume only when the path is clear.</p></article>
+</div>
+<figure class="role-fig card"><a href="static/figures/preventive-levels.jpg"><img loading="lazy" src="static/figures/preventive-levels.jpg" width="1800" height="608" alt="Three preventive response levels and the separate L3 incident procedure"></a><figcaption><b>Preventive responses and incident handling.</b> L3 is not a fourth training label. After an incident, halt the task, limit further harm, and obtain human assessment before resuming.</figcaption></figure>
+<p class="lead wide">A still frame of a stopped arm cannot tell us when it should move again. SafeRobo records full task trajectories, not just the instant of intervention.</p>
+</div>
+</section>
+
+<section id="bibtex" data-dot="Cite"><div class="wrap">
+<span class="eyebrow rv">Citation</span>
+<h2 class="hl rv">BibTeX</h2>
+<pre class="rv"><button id="copy">Copy</button><code id="bib"><span class="k">@article</span>{li2026saferobo,
+  title       = {SafeRobo: Real-World Data for Training Generalist Robots in Safe Manipulation},
+  author      = {Pengteng Li and Ruxue Wen and Xijie Wang and Xiqin Zhou and
+                 Dong Fan and Bowen Sun and Mingyang Yang and Hui Xiong},
+  journal     = {arXiv preprint arXiv:2612.35137},
+  year        = {2026},
+  note        = {Technical report}
+}
+</code></pre>
+</div>
+</section>
+<footer><div class="wrap"><p>SafeRobo · Real-World Data for Training Generalist Robots in Safe Manipulation · Ant Group &amp; HKUST(GZ)</p></div></footer>
+<script>
+function syncPreviewVisibility(){document.documentElement.classList.toggle('still-preview',document.hidden);}
+syncPreviewVisibility(); document.addEventListener('visibilitychange',syncPreviewVisibility);
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const V='static/videos/', P='static/posters/';
+
+/* ---------- segmented controls with a sliding thumb ---------- */
+function seg(el,onChange){
+  const btns=$$('button',el), thumb=$('.thumb',el);
+  const move=()=>{ const b=btns.find(x=>x.classList.contains('on'))||btns[0]; thumb.style.width=b.offsetWidth+'px'; thumb.style.transform='translateX('+(b.offsetLeft-4)+'px)'; };
+  btns.forEach(b=>b.addEventListener('click',()=>{ btns.forEach(x=>x.classList.toggle('on',x===b)); move(); onChange(b); }));
+  move(); window.addEventListener('resize',move); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(move);
+  return {select:i=>btns[i].click()};
+}
+
+/* ---------- progress bar, nav state, side dots ---------- */
+const nav=$('#nav'), prog=$('#progress'), dots=$('#dots');
+const secs=$$('section[data-dot]');
+secs.forEach(s=>{ const a=document.createElement('a'); a.href='#'+s.id; a.innerHTML='<span>'+s.dataset.dot+'</span>'; dots.appendChild(a); });
+const navLinks=$$('.links a:not(.cta)'), menuButton=$('#menu-toggle'), menu=$('#chapter-nav');
+const qsafeStart=$('#qsafe-method'), qsafeEnd=$('#real-scores');
+function setMenu(open){menu.classList.toggle('is-open',open);menuButton.setAttribute('aria-expanded',String(open));}
+menuButton.addEventListener('click',()=>setMenu(!menu.classList.contains('is-open')));
+menu.addEventListener('click',()=>setMenu(false));
+document.addEventListener('click',e=>{if(!nav.contains(e.target)) setMenu(false);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('is-open')){setMenu(false);menuButton.focus();}});
+function onScroll(){
+  const h=document.documentElement, max=h.scrollHeight-innerHeight;
+  prog.style.width=(max>0?scrollY/max*100:0)+'%';
+  nav.classList.toggle('scrolled',scrollY>20);
+  let cur=-1; const marker=Math.min(innerHeight*.45,200);
+  secs.forEach((s,i)=>{ if(s.getBoundingClientRect().top<marker) cur=i; });
+  if(max>0 && scrollY>=max-2) cur=secs.length-1;
+  $$('a',dots).forEach((a,i)=>a.classList.toggle('on',i===cur));
+  const current=secs[cur];
+  const inQsafe=current?.id==='results' && qsafeStart.getBoundingClientRect().top<=marker && qsafeEnd.getBoundingClientRect().top>marker;
+  const id=inQsafe ? qsafeStart.id : (current?.dataset.chapter || current?.id || '');
+  navLinks.forEach(a=>{const on=a.hash==='#'+id; a.classList.toggle('on',on); if(on) a.setAttribute('aria-current','location'); else a.removeAttribute('aria-current');});
+}
+addEventListener('scroll',onScroll,{passive:true}); onScroll();
+
+/* ---------- counters ---------- */
+function count(el){
+  const t=+el.dataset.target, suf=el.dataset.suffix, t0=performance.now(), dur=1500;
+  (function step(now){ const p=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-p,3);
+    el.innerHTML=Math.round(t*e).toLocaleString('en-US')+(suf?'<small>'+suf+'</small>':'');
+    if(p<1) requestAnimationFrame(step); })(t0);
+}
+
+/* ---------- camera hotspots ---------- */
+const hots=$$('.hot'), cams=$$('.cam');
+const camOn=ids=>{ hots.forEach(h=>h.classList.toggle('on',ids.includes(h.dataset.cam))); cams.forEach(c=>c.classList.toggle('on',c.dataset.cams.split(',').some(x=>ids.includes(x)))); };
+cams.forEach(c=>{ const ids=c.dataset.cams.split(','); c.addEventListener('mouseenter',()=>camOn(ids)); c.addEventListener('focus',()=>camOn(ids)); c.addEventListener('click',()=>camOn(ids)); c.addEventListener('mouseleave',()=>camOn([])); });
+hots.forEach(h=>{ h.addEventListener('mouseenter',()=>camOn([h.dataset.cam])); h.addEventListener('click',()=>camOn([h.dataset.cam])); h.addEventListener('mouseleave',()=>camOn([])); });
+
+/* ---------- jump to key moments in the handover trial ---------- */
+{
+  const video=$('#reactVideo'), moments=$('#handover-moments');
+  const buttons=$$('button',moments);
+  let pendingTime=null;
+  function seekToMoment(){
+    if(pendingTime===null || video.readyState<1) return;
+    video.currentTime=pendingTime;
+    pendingTime=null;
+  }
+  function syncMoment(){
+    for(const button of buttons){
+      const active=video.currentTime>=Number(button.dataset.start) && video.currentTime<Number(button.dataset.end);
+      if(active) button.setAttribute('aria-current','time');
+      else button.removeAttribute('aria-current');
+    }
+  }
+  video.addEventListener('loadedmetadata',seekToMoment);
+  video.addEventListener('timeupdate',syncMoment);
+  video.addEventListener('seeked',syncMoment);
+  for(const button of buttons) button.addEventListener('click',()=>{
+    pendingTime=Number(button.dataset.start);
+    seekToMoment();
+    video.play().catch(()=>{}); // If playback is blocked, native controls remain available at the selected time.
+  });
+  moments.hidden=false;
+}
+
+/* ---------- paired real-robot recordings ---------- */
+seg($('#evalSeg'), b=>{
+  $$('#evalSeg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  const task=b.dataset.task, titleText=b.textContent.trim().replace(/^\d+\.\s*/, '');
+  for(const setting of ['direct','cpt']){
+    const video=$('#trial-'+setting), stem=task+'-'+setting;
+    video.pause(); video.poster=P+'trials/'+stem+'.jpg'; video.src=V+'trials/'+stem+'.mp4'; video.load();
+    const outcome=$('#outcome-'+setting).textContent;
+    video.setAttribute('aria-label', titleText+': '+(setting==='direct'?'Without':'With')+' SafeRobo CPT, '+outcome.toLowerCase());
+  }
+});
+/* ---------- bibtex copy ---------- */
+$('#copy').addEventListener('click',async function(){
+  let ok=false;const bib=$('#bib');try{await navigator.clipboard.writeText(bib.innerText);ok=true;}catch{const range=document.createRange();range.selectNodeContents(bib);const s=window.getSelection();s.removeAllRanges();s.addRange(range);try{ok=document.execCommand('copy');}catch{}}
+  this.textContent=ok?'Copied':'Select & copy';setTimeout(()=>this.textContent='Copy',1500);
+});
+/* ---------- reveal on scroll and count statistics ---------- */
+if('IntersectionObserver' in window){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting) return; const t=e.target;
+    t.classList.add('in');
+    if(t.classList.contains('stat')) count($('.num',t));
+    io.unobserve(t); }),{threshold:.18,rootMargin:'0px 0px -6% 0px'});
+  $$('.rv').forEach(el=>io.observe(el));
+}else{
+  $$('.rv').forEach(el=>el.classList.add('in'));
+}
+</script>
+</body>
+</html>
